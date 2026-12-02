@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+  <persistence-unit name="codeinsightPU" transaction-type="JTA">
+    <jta-data-source>java:/jdbc/GestionEtudiantsDS</jta-data-source>
+    <class>com.codeinsight.model.Utilisateur</class>
+    <class>com.codeinsight.model.Projet</class>
+    <class>com.codeinsight.model.Analyse</class>
+    <class>com.codeinsight.model.ProblemeDetecte</class>
+    <class>com.codeinsight.model.Rapport</class>
+    <properties>
+      <property name="jakarta.persistence.schema-generation.database.action" value="update"/>
+    </properties>
+  </persistence-unit>
+</persistence>

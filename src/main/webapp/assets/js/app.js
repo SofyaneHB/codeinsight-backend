@@ -1,0 +1,1 @@
+// scripts cote client

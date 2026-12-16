@@ -227,8 +227,18 @@ uses the servlet session cookie.
 | `GET` | `/api/analyses/{id}` | Get analysis details, findings, and summary |
 | `GET` | `/api/analyses/{id}/rapport.pdf` | Download the analysis PDF |
 | `GET` | `/api/analyses/{id}/qr.png` | Download the report QR code |
+| `GET` | `/api/admin/dashboard` | Platform activity totals, analysis counts by status, and up to five recent failures (administrator only) |
 | `GET` | `/api/admin/utilisateurs` | List users (administrator only) |
 | `DELETE` | `/api/admin/utilisateurs/{id}` | Delete a user (administrator only) |
+
+The administrator can also visit `/admin` for a backend-rendered supervision
+page and use `/admin/utilisateurs` to manage user accounts. The dashboard API
+returns `nombreUtilisateurs`, `nombreProjets`, `nombreAnalyses`,
+`analysesParStatut` (including zero counts), and `echecsRecents`. Each recent
+failure includes the analysis ID and date, project ID and name, and recorded
+failure detail. The endpoint requires an authenticated user with the
+`ADMINISTRATEUR` role; unauthenticated callers receive `401`, and other roles
+receive `403`.
 
 Project upload uses multipart fields `nom` (project name) and `archive` (ZIP
 file). After logging in, a basic command-line upload can use a cookie jar:

@@ -3,6 +3,7 @@ package com.codeinsight.api;
 import com.codeinsight.dao.UtilisateurDao;
 import com.codeinsight.model.Utilisateur;
 import com.codeinsight.model.enums.Role;
+import com.codeinsight.service.AdminDashboardService;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.*;
@@ -17,6 +18,18 @@ import java.util.Map;
 @Produces(MediaType.APPLICATION_JSON)
 public class AdminResource {
     @Inject private UtilisateurDao utilisateurDao;
+    @Inject private AdminDashboardService dashboardService;
+
+    @GET
+    @Path("/dashboard")
+    public Response dashboard(@Context HttpServletRequest request) {
+        Utilisateur administrator = ProjetResource.utilisateur(request);
+        if (administrator == null) return ProjetResource.unauthorized();
+        if (administrator.getRole() != Role.ADMINISTRATEUR) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        return Response.ok(dashboardService.resume()).build();
+    }
 
     @GET
     @Path("/utilisateurs")

@@ -2,7 +2,10 @@ package com.codeinsight.dao;
 
 import jakarta.ejb.Stateless;
 import com.codeinsight.model.*;
+import com.codeinsight.model.enums.StatusAnalyse;
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Stateless
@@ -37,5 +40,27 @@ public class AnalyseDao extends GenericDao<Analyse> {
                         "WHERE a.projet.id = :p ORDER BY a.dateAnalyse DESC",
                         Analyse.class)
                  .setParameter("p", projetId).getResultList();
+    }
+
+    public Map<StatusAnalyse, Long> countByStatus() {
+        Map<StatusAnalyse, Long> counts = new EnumMap<>(StatusAnalyse.class);
+        List<Object[]> results = em.createQuery(
+                        "SELECT a.statut, COUNT(a) FROM Analyse a GROUP BY a.statut",
+                        Object[].class)
+                .getResultList();
+        for (Object[] result : results) {
+            counts.put((StatusAnalyse) result[0], (Long) result[1]);
+        }
+        return counts;
+    }
+
+    public List<Analyse> findRecentFailures(int limit) {
+        return em.createQuery(
+                        "SELECT a FROM Analyse a JOIN FETCH a.projet " +
+                        "WHERE a.statut = :statut ORDER BY a.dateAnalyse DESC",
+                        Analyse.class)
+                .setParameter("statut", StatusAnalyse.ECHEC)
+                .setMaxResults(limit)
+                .getResultList();
     }
 }

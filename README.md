@@ -161,18 +161,16 @@ Generate a QR code associated with a report, allowing users to access the shared
 
 Two application roles are supported:
 
-**Developer**
+**Développeur (`DEVELOPPEUR`)**
 - Authenticate and manage access to the application.
 - Import projects.
 - Launch analyses.
 - View accessible projects and analysis history.
 - Download reports.
 
-**Administrator**
-- Access administrative functionality.
-- View registered users.
-- Manage user accounts.
-- Delete users.
+**Administrateur (`ADMINISTRATEUR`)**
+- Manage users and user accounts.
+- Supervise platform activity and analysis operations.
 
 ---
 
@@ -828,10 +826,13 @@ curl -b cookies.txt -c cookies.txt \
 
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/api/admin/dashboard` | Platform activity totals, analysis status counts, and up to five recent failures. |
 | GET | `/api/admin/utilisateurs` | List application users. |
 | DELETE | `/api/admin/utilisateurs/{id}` | Delete a user. |
 
 Administrative endpoints require the `ADMINISTRATEUR` role.
+Administrators can also open the backend-rendered supervision page at
+`/admin`, which links to `/admin/utilisateurs` for user management.
 
 ---
 
@@ -1057,6 +1058,7 @@ This project is developed collaboratively by three Software Engineering students
 | JPA entities | Implemented |
 | DAO layer | Implemented |
 | Authentication | Implemented; deployment verification required |
+| Administration | User management and platform activity/analysis supervision implemented |
 | Project import | ZIP import implemented |
 | PMD integration | Implemented; scanner failures are reported |
 | SpotBugs integration | Implemented; scanner failures are reported |

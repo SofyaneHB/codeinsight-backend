@@ -16,4 +16,8 @@ public class ProjetDao extends GenericDao<Projet> {
         return em.createQuery("SELECT p FROM Projet p WHERE p.utilisateur.id = :u ORDER BY p.dateCreation DESC", Projet.class)
                  .setParameter("u", utilisateurId).getResultList();
     }
+
+    public long countAll() {
+        return em.createQuery("SELECT COUNT(p) FROM Projet p", Long.class).getSingleResult();
+    }
 }

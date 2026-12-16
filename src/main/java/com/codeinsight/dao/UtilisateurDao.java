@@ -16,4 +16,8 @@ public class UtilisateurDao extends GenericDao<Utilisateur> {
         return em.createQuery("SELECT u FROM Utilisateur u WHERE LOWER(u.email) = :e", Utilisateur.class)
                  .setParameter("e", email).getResultStream().findFirst();
     }
+
+    public long countAll() {
+        return em.createQuery("SELECT COUNT(u) FROM Utilisateur u", Long.class).getSingleResult();
+    }
 }

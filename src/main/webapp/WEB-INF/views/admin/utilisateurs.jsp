@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css"></head>
 <body>
 <h1>Gestion des utilisateurs</h1>
+<p><a href="${pageContext.request.contextPath}/admin">Retour à la supervision</a></p>
 <table>
   <thead><tr><th>Nom</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
   <tbody>

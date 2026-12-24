@@ -1,6 +1,8 @@
 package com.codeinsight.service;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.inject.Inject;
 import com.codeinsight.dao.ProjetDao;
 import com.codeinsight.model.Projet;
@@ -18,6 +20,9 @@ public class ProjetService {
 
     @Inject
     private ProjetDao projetDao;
+
+    @Inject
+    private GitHubRepositoryService gitHubRepository;
 
     public List<Projet> projetsDe(Utilisateur u) {
         return projetDao.findByUtilisateur(u.getId());
@@ -40,6 +45,22 @@ public class ProjetService {
         p.setNom(nom);
         p.setUtilisateur(proprietaire);
         p.setCheminStockage(cible.toString());
+        return projetDao.save(p);
+    }
+
+    /** Verifie un depot GitHub puis enregistre le projet ; chaque analyse clone ensuite ses sources. */
+    @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
+    public Projet importerGitHub(Utilisateur proprietaire, String nom, String url, String reference)
+            throws IOException, GitHubImportException {
+        String source = GitHubRepositoryService.validerSource(url, reference);
+        if (!estProjetJavaValide(gitHubRepository.listerFichiers(source))) {
+            throw new GitHubImportException(GitHubImportException.Code.PROJET_INVALIDE,
+                    "Le depot n'est pas un projet Java/Jakarta EE valide.");
+        }
+        Projet p = new Projet();
+        p.setNom(nom == null || nom.isBlank() ? GitHubRepositoryService.nomDepot(source) : nom);
+        p.setUtilisateur(proprietaire);
+        p.setCheminStockage(source);
         return projetDao.save(p);
     }
 
@@ -68,6 +89,13 @@ public class ProjetService {
             }
             return aBuild && aJava;
         }
+    }
+
+    /** Meme regle, appliquee a la liste des fichiers d'un depot distant. */
+    boolean estProjetJavaValide(List<String> fichiers) {
+        return fichiers.stream().map(f -> f.substring(f.lastIndexOf('/') + 1))
+                .anyMatch(n -> n.equals("pom.xml") || n.startsWith("build.gradle"))
+                && fichiers.stream().anyMatch(f -> f.endsWith(".java"));
     }
 
     private void extraire(InputStream in, Path dest) throws IOException {

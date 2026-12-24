@@ -732,6 +732,7 @@ The following settings must be configured:
 | Database URL | PostgreSQL database connection URL. |
 | Database username | PostgreSQL application username. |
 | Database password | PostgreSQL application password. |
+| `GITHUB_*` | Optional GitHub import settings; see the [Backend Guide](docs/BACKEND_GUIDE.md#github-repository-import). |
 
 ### Frontend Configuration
 
@@ -792,6 +793,7 @@ accounts receive the `DEVELOPPEUR` role.
 |---|---|---|
 | GET | `/api/projets` | Retrieve accessible projects. |
 | POST | `/api/projets` | Import a project. |
+| POST | `/api/projets/github` | Import a GitHub repository and queue its analysis; returns `202 Accepted`. |
 | GET | `/api/projets/{id}` | Retrieve project details. |
 | GET | `/api/projets/{id}/analyses` | Retrieve project analysis history. |
 | POST | `/api/projets/{id}/analyses` | Queue an analysis; returns `202 Accepted` and a `Location` URL to poll. |
@@ -1086,7 +1088,6 @@ Potential improvements beyond the first version include:
 - Advanced project quality metrics.
 - Customizable analysis rules.
 - Automatic code correction suggestions.
-- GitHub repository integration.
 - CI/CD pipeline integration.
 - Team-based project management.
 - More detailed security analysis.

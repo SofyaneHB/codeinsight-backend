@@ -58,16 +58,16 @@ public class StaticAnalysisService {
                     .filter(path -> path.getFileName().toString().equals("pom.xml"))
                     .filter(path -> !contientRepertoireIgnore(racineProjet.relativize(path)))
                     .sorted(Comparator.comparingInt(path ->
-                            racineProjet.relativize(path.getParent()).getNameCount()))
+                            racineProjet.relativize(path).getNameCount()))
                     .toList();
         }
         if (poms.isEmpty()) {
             throw new IllegalArgumentException(
                     "Aucun pom.xml Maven trouve dans le projet importe; l'analyse Gradle n'est pas prise en charge.");
         }
-        int profondeurMinimale = racineProjet.relativize(poms.get(0).getParent()).getNameCount();
+        int profondeurMinimale = racineProjet.relativize(poms.get(0)).getNameCount();
         long racinesAuMemeNiveau = poms.stream()
-                .filter(path -> racineProjet.relativize(path.getParent()).getNameCount() == profondeurMinimale)
+                .filter(path -> racineProjet.relativize(path).getNameCount() == profondeurMinimale)
                 .count();
         if (racinesAuMemeNiveau > 1) {
             throw new IllegalArgumentException(

@@ -41,6 +41,41 @@ public final class AppConfig {
         return Path.of(System.getProperty("user.home", "."), ".codeinsight", "uploads").toString();
     }
 
+    /** Jeton optionnel (PAT en lecture seule) pour cloner des depots GitHub prives. */
+    public static String githubCloneToken() {
+        return get("GITHUB_CLONE_TOKEN");
+    }
+
+    public static String githubTempDir() {
+        String configured = get("GITHUB_TEMP_DIR");
+        return configured == null || configured.isBlank()
+                ? Path.of(System.getProperty("java.io.tmpdir"), "codeinsight-github").toString()
+                : configured;
+    }
+
+    public static int githubCloneTimeoutSeconds() {
+        return entierPositif("GITHUB_CLONE_TIMEOUT_SECONDS", 60);
+    }
+
+    public static long githubMaxSizeBytes() {
+        return entierPositif("GITHUB_MAX_SIZE_MB", 200) * 1024L * 1024L;
+    }
+
+    public static int githubMaxFiles() {
+        return entierPositif("GITHUB_MAX_FILES", 20000);
+    }
+
+    private static int entierPositif(String name, int defaut) {
+        String configured = get(name);
+        if (configured == null || configured.isBlank()) return defaut;
+        try {
+            int value = Integer.parseInt(configured.trim());
+            if (value > 0) return value;
+        } catch (NumberFormatException ignored) {
+        }
+        throw new IllegalStateException(name + " doit etre un entier positif.");
+    }
+
     private static Map<String, String> chargerEnvFile() {
         Map<String, String> values = new LinkedHashMap<>();
         String configuredPath = System.getProperty("codeinsight.env.file");

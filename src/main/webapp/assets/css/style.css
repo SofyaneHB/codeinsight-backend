@@ -1,2 +1,12 @@
 body { font-family: system-ui, sans-serif; margin: 2rem; }
 .erreur { color: #b00020; }
+.synthese-ia { line-height: 1.6; }
+.synthese-ia h1 { margin: 1.25rem 0 0.5rem; font-size: 1.5rem; font-weight: 700; }
+.synthese-ia h2 { margin: 1rem 0 0.4rem; font-size: 1.25rem; font-weight: 650; }
+.synthese-ia h3, .synthese-ia h4 { margin: 0.85rem 0 0.35rem; font-size: 1.05rem; font-weight: 600; }
+.synthese-ia p { margin: 0.5rem 0; }
+.synthese-ia ul, .synthese-ia ol { margin: 0.5rem 0; padding-left: 1.5rem; }
+.synthese-ia ul { list-style: disc; }
+.synthese-ia ol { list-style: decimal; }
+.synthese-ia li { margin: 0.35rem 0; }
+.synthese-ia code { border-radius: 0.2rem; background: #f1f5f9; padding: 0.1rem 0.25rem; }

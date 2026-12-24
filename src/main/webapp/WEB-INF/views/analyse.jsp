@@ -26,7 +26,7 @@
   </ul>
   <c:if test="${not empty analyse.syntheseIA}">
     <h3>Synthese IA</h3>
-    <p>${analyse.syntheseIA}</p>
+    <div class="synthese-ia">${syntheseIAHtml}</div>
   </c:if>
   <c:if test="${analyse.statut eq 'TERMINEE'}">
     <a href="${pageContext.request.contextPath}/rapports/${analyse.id}/pdf">Telecharger le PDF</a>

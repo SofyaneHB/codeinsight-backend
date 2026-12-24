@@ -268,6 +268,9 @@ reports.
 ### GitHub repository import
 
 `git` 2.31 or later must be on the `PATH` of the WildFly process.
+The JSP project import page at `/projets/import` now offers both ZIP upload and
+GitHub cloning. Submitting a GitHub repository validates it, queues its first
+analysis, and redirects to the analysis status page.
 
 ```bash
 curl -i -b cookies.txt -H 'Content-Type: application/json' \

@@ -7,7 +7,11 @@ import com.codeinsight.model.Projet;
 import com.codeinsight.model.Utilisateur;
 import com.codeinsight.service.AnalyseService;
 import com.codeinsight.service.AnalyseJobService;
+import com.codeinsight.service.GitHubImportException;
 import com.codeinsight.service.ProjetService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -32,6 +36,7 @@ public class ProjetResource {
     @Inject private AnalyseDao analyseDao;
     @Inject private AnalyseService analyseService;
     @Inject private AnalyseJobService analyseJobService;
+    private final ObjectMapper mapper = new ObjectMapper();
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -61,6 +66,31 @@ public class ProjetResource {
         } catch (Exception e) {
             return Response.serverError()
                     .entity(Map.of("error", e.getMessage())).build();
+        }
+    }
+
+    /** Importe un depot GitHub {"url", "branche"?, "nom"?} et lance son analyse. */
+    @POST
+    @Path("/github")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response importerGitHub(String body, @Context HttpServletRequest request,
+                                   @Context UriInfo uriInfo) {
+        Utilisateur u = utilisateur(request);
+        if (u == null) return unauthorized();
+        try {
+            JsonNode json = mapper.readTree(body);
+            Projet projet = projetService.importerGitHub(u, json.path("nom").asText(""),
+                    json.path("url").asText(""), json.path("branche").asText(""));
+            return lancer(projet.getId(), request, uriInfo);
+        } catch (GitHubImportException e) {
+            return Response.status(e.getCode().statutHttp())
+                    .entity(Map.of("error", e.getMessage(), "code", e.getCode().name())).build();
+        } catch (JsonProcessingException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Corps JSON invalide")).build();
+        } catch (Exception e) {
+            return Response.serverError()
+                    .entity(Map.of("error", String.valueOf(e.getMessage()))).build();
         }
     }
 

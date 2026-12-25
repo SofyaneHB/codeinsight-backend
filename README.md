@@ -744,6 +744,21 @@ BACKEND_URL=http://localhost:8080/codeinsight-ai
 
 The backend URL is used by the Next.js proxy to forward API requests to WildFly.
 
+### Deployment Environment Files
+
+Keep each project's `.env` file out of version control and enter real secrets only
+in the deployment environment. The frontend `.env` configures `BACKEND_URL` and
+`PUBLIC_APP_URL`; set `PUBLIC_APP_URL` to the externally reachable frontend
+origin before generating QR codes intended for other users.
+
+The backend reads `.env` through `AppConfig` only when it is in the JVM working
+directory, or when WildFly is started with
+`-Dcodeinsight.env.file=/absolute/path/to/codeinsight-backend-main/.env`.
+Environment variables and Java system properties take precedence. PostgreSQL
+connectivity for the application itself is configured separately in WildFly as
+the `java:/jdbc/GestionEtudiantsDS` datasource; `POSTGRESQL_*` in `.env` is for
+optional integration tests and does not configure that datasource.
+
 ---
 
 ## Frontend-to-Backend Connection

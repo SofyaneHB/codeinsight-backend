@@ -165,7 +165,7 @@ public class StaticAnalysisService {
         int compileExit = commandRunner.executer(racine, "mvn", "-q", "-DskipTests", "test-compile");
         verifierSucces(compileExit, "La compilation requise par SpotBugs");
         int exit = commandRunner.executer(racine, "mvn", "-q",
-                "com.github.spotbugs:spotbugs-maven-plugin:4.8.6.6:spotbugs",
+            "com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs",
                 "-Dspotbugs.outputFormat=xml",
                 "-Dspotbugs.xmlOutput=true");
         verifierSucces(exit, "SpotBugs");

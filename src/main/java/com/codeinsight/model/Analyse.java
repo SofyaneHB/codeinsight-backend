@@ -20,6 +20,9 @@ public class Analyse {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "share_token", unique = true, length = 64)
+    private String shareToken;
+
     private LocalDateTime dateAnalyse = LocalDateTime.now();
 
     @Enumerated(EnumType.STRING)

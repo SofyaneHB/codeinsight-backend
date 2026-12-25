@@ -9,7 +9,30 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import type { Analyse } from "@/lib/types";
 
+import MarkdownRenderer from "@/components/MarkdownRenderer";
+
 const severityOrder = ["CRITICAL", "HIGH", "MEDIUM", "LOW"] as const;
+
+function normalizeSeverity(value?: string) {
+  const normalized = (value ?? "").trim().toUpperCase();
+
+  switch (normalized) {
+    case "CRITIQUE":
+    case "CRITICAL":
+      return "CRITICAL";
+    case "HAUTE":
+    case "HIGH":
+      return "HIGH";
+    case "MOYENNE":
+    case "MEDIUM":
+      return "MEDIUM";
+    case "FAIBLE":
+    case "LOW":
+      return "LOW";
+    default:
+      return "LOW";
+  }
+}
 
 function dateLabel(value?: string) {
   if (!value) return "—";
@@ -112,7 +135,7 @@ export default function AnalysisPage() {
     const matches = problems.filter((problem) => {
       const matchesSeverity =
         severityFilter === "ALL" ||
-        problem.gravite === severityFilter;
+        normalizeSeverity(problem.gravite) === severityFilter;
 
       const searchableText = [
         problem.categorie,
@@ -189,7 +212,7 @@ export default function AnalysisPage() {
 
   const severityCounts = severityOrder.map((severity) => ({
     severity,
-    count: problems.filter((item) => item.gravite === severity).length,
+    count: problems.filter((item) => normalizeSeverity(item.gravite) === severity).length,
   }));
 
   return (
@@ -245,13 +268,18 @@ export default function AnalysisPage() {
 
       {failed && (
         <section className="failure-panel">
-          <div>
-            <h2>L’analyse n’a pas abouti</h2>
-            <p>
-              {analysis.syntheseIA ||
-                "Vérifiez que l’archive contient un projet Maven valide, puis relancez l’analyse."}
-            </p>
-          </div>
+        <div>
+        <h2>L’analyse n’a pas abouti</h2>
+
+        {analysis.syntheseIA ? (
+          <MarkdownRenderer content={analysis.syntheseIA} />
+        ) : (
+          <p>
+          Vérifiez que l’archive contient un projet Maven valide,
+          puis relancez l’analyse.
+          </p>
+        )}
+        </div>
 
           <button
             className="button button-primary"
@@ -330,10 +358,11 @@ export default function AnalysisPage() {
             <section className="summary-panel">
               <span className="eyebrow">SYNTHÈSE</span>
               <h2>À retenir</h2>
-              <p>
-                {analysis.syntheseIA ||
-                  "Aucune synthèse n’est disponible pour cette analyse."}
-              </p>
+              {analysis.syntheseIA ? (
+                <MarkdownRenderer content={analysis.syntheseIA} />
+              ) : (
+                <p>Aucune synthèse n’est disponible pour cette analyse.</p>
+              )}
             </section>
           </section>
 
@@ -443,8 +472,9 @@ export default function AnalysisPage() {
 
                         {problem.explicationIA && (
                           <details className="finding-explanation">
-                            <summary>Explication</summary>
-                            <p>{problem.explicationIA}</p>
+                          <summary>Explication</summary>
+
+                          <MarkdownRenderer content={problem.explicationIA} />
                           </details>
                         )}
                       </div>

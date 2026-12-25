@@ -22,7 +22,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     api.get<Utilisateur>("/auth/me")
       .then(setUser)
-      .catch(() => router.replace("/login"))
+      .catch(() => {
+        const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        router.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+      })
       .finally(() => setReady(true));
   }, [router]);
 

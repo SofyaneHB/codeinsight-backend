@@ -187,9 +187,10 @@ Create `.env.local` in the frontend root if it does not exist:
 
 ```dotenv
 BACKEND_URL=http://127.0.0.1:8080/codeinsight-ai
+PUBLIC_APP_URL=http://127.0.0.1:3000
 ```
 
-`BACKEND_URL` is the only frontend environment variable referenced by the source. It must be the WildFly application context without a trailing `/api`; the proxy appends `/api` itself. The fallback is `http://localhost:8080/codeinsight-ai`. Restart Next.js after changing `.env.local`.
+`BACKEND_URL` must be the WildFly application context without a trailing `/api`; the proxy appends `/api` itself. The fallback is `http://localhost:8080/codeinsight-ai`. `PUBLIC_APP_URL` is optional and should be set to the frontend's externally reachable base URL when the app is behind a proxy or users will scan QR codes from another device. If unset, the request's browser origin is used. QR codes open the protected report page, which redirects unauthenticated users to login and returns them to the report afterward. Restart Next.js after changing `.env.local`.
 
 ## Running the application
 
@@ -232,6 +233,7 @@ The API client in `src/lib/api.ts` sends same-origin requests to `/api/*` with:
 The proxy in `src/app/api/[...path]/route.ts`:
 
 - Reads `BACKEND_URL`, with `http://localhost:8080/codeinsight-ai` as a fallback.
+- Uses `PUBLIC_APP_URL` for QR destinations when configured; otherwise uses the incoming frontend origin.
 - Removes `/api` from the incoming path and appends it to the backend URL.
 - Forwards accepted headers, bodies, query parameters, and session cookies.
 - Copies response headers including PDF disposition and locations.
@@ -251,8 +253,9 @@ The proxy in `src/app/api/[...path]/route.ts`:
 | GET | `/api/projets/{id}/analyses` | Read project analysis history |
 | POST | `/api/projets/{id}/analyses` | Queue an analysis |
 | GET | `/api/analyses/{id}` | Read or poll analysis results |
-| GET | `/api/analyses/{id}/rapport.pdf` | Download the PDF report |
-| GET | `/api/analyses/{id}/qr.png` | Load the report QR image |
+| GET | `/api/analyses/{id}/rapport.pdf` | Download the private PDF report |
+| GET | `/api/analyses/{id}/qr.png` | Load a QR code for a public tokenized PDF share |
+| GET | `/api/public/rapports/{token}` | Open a shared PDF without authentication; the unguessable token grants read-only access |
 | GET | `/api/admin/utilisateurs` | List users |
 | POST | `/api/admin/utilisateurs/{id}/promouvoir` | Promote a developer |
 | DELETE | `/api/admin/utilisateurs/{id}` | Delete a user |
@@ -363,6 +366,7 @@ The current source build succeeds. ESLint may report warnings under `.github/mod
 - Keep `.env.local` out of source control.
 - Never place secrets, database passwords, cookies, or private project content in frontend files.
 - Use `/api/*` rather than direct browser calls to WildFly.
+- Treat a public report token as a bearer link: anyone who has it can view that report.
 - Treat hidden navigation and disabled controls only as UI behavior; enforce identity and role in the backend.
 - Keep archive security and Maven validation in the backend.
 - Do not log passwords, session cookies, or private project content.

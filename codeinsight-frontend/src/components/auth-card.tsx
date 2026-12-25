@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { getSafeReturnPath } from "@/lib/auth-navigation";
 import type { Utilisateur } from "@/lib/types";
 
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
@@ -20,7 +21,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
     const payload = Object.fromEntries(data.entries());
     try {
       await api.post<Utilisateur>(isRegister ? "/auth/register" : "/auth/login", payload);
-      router.replace("/projets");
+      router.replace(getSafeReturnPath(window.location.search, window.location.origin));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
     } finally {

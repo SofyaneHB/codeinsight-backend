@@ -12,6 +12,7 @@ async function proxy(request: NextRequest) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  headers.set("X-Frontend-Origin", process.env.PUBLIC_APP_URL || incoming.origin);
 
   try {
     const upstream = await fetch(`${backend}/api${apiPath}${incoming.search}`, {

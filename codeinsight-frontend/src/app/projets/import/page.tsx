@@ -148,7 +148,7 @@ export default function ImportProjectPage() {
         </form>
 
         <form onSubmit={submitGithub} className="form-stack import-form" style={method === "github" ? undefined : { display: "none" }}>
-          <label htmlFor="github-url">URL du dépôt GitHub<input id="github-url" name="url" type="url" placeholder="https://github.com/organisation/depot" value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} required maxLength={255} disabled={busy} /></label>
+          <label htmlFor="github-url">URL du dépôt GitHub<input id="github-url" name="url" type="url" placeholder="https://github.com/organisation/depot" value={githubUrl} onChange={(event) => setGithubUrl(event.target.value)} onInvalid={() => setError("Saisissez une URL GitHub valide au format https://github.com/propriétaire/dépôt.")} required maxLength={255} disabled={busy} /></label>
           <label htmlFor="github-project-name">Nom du projet <span className="muted">(facultatif)</span><input id="github-project-name" name="nom" placeholder="Par défaut : nom du dépôt" value={githubName} onChange={(event) => setGithubName(event.target.value)} maxLength={120} disabled={busy} /></label>
           <label htmlFor="github-branch">Branche ou tag <span className="muted">(facultatif)</span><input id="github-branch" name="branche" placeholder="Par défaut : branche principale" value={githubBranch} onChange={(event) => setGithubBranch(event.target.value)} maxLength={120} disabled={busy} /></label>
           <div className="form-actions"><Link className="button button-quiet" href="/projets">Annuler</Link><button className="button button-primary" disabled={busy} aria-live="polite">{busy ? "Import en cours…" : "Importer et analyser"}</button></div>

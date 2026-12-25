@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function proxy(request: NextRequest) {
-  const backend = (process.env.BACKEND_URL || "http://localhost:8080/codeinsight-ai").replace(/\/$/, "");
+  const backend = (process.env.BACKEND_URL || "http://127.0.0.1:8080/codeinsight-ai").replace(/\/$/, "");
   const incoming = new URL(request.url);
   const apiPath = incoming.pathname.replace(/^\/api/, "");
   const headers = new Headers();

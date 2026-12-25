@@ -1,3 +1,5 @@
+import type { Analyse, ImportGitHubProjectInput } from "@/lib/types";
+
 export class ApiError extends Error {
   status: number;
 
@@ -39,6 +41,14 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>(path, {
     method: "POST",
     body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
+  }),
+  importGitHub: (input: ImportGitHubProjectInput) => request<Analyse>("/projets/github", {
+    method: "POST",
+    body: JSON.stringify({
+      nom: input.nom?.trim() ?? "",
+      url: input.url.trim(),
+      branche: input.branche?.trim() ?? "",
+    }),
   }),
   delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };

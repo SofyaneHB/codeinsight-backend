@@ -30,3 +30,9 @@ export type Analyse = {
   projet: Projet;
   problemes: Probleme[];
 };
+
+export type ImportGitHubProjectInput = {
+  nom?: string;
+  url: string;
+  branche?: string;
+};

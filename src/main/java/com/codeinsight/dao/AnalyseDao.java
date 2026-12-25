@@ -1,8 +1,11 @@
 package com.codeinsight.dao;
 
 import jakarta.ejb.Stateless;
+import jakarta.persistence.LockModeType;
 import com.codeinsight.model.*;
 import com.codeinsight.model.enums.StatusAnalyse;
+import java.security.SecureRandom;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.EnumMap;
 import java.util.Map;
@@ -10,6 +13,7 @@ import java.util.Optional;
 
 @Stateless
 public class AnalyseDao extends GenericDao<Analyse> {
+    private static final SecureRandom SHARE_TOKEN_RANDOM = new SecureRandom();
 
     public AnalyseDao() {
         super(Analyse.class);
@@ -26,6 +30,31 @@ public class AnalyseDao extends GenericDao<Analyse> {
                         "WHERE a.id = :id",
                         Analyse.class)
                 .setParameter("id", id)
+                .getResultStream()
+                .findFirst();
+    }
+
+    public String getOrCreateShareToken(Long analyseId) {
+        Analyse analyse = em.find(Analyse.class, analyseId, LockModeType.PESSIMISTIC_WRITE);
+        if (analyse == null || analyse.getStatut() != StatusAnalyse.TERMINEE) return null;
+        if (analyse.getShareToken() == null) {
+            byte[] token = new byte[32];
+            SHARE_TOKEN_RANDOM.nextBytes(token);
+            analyse.setShareToken(HexFormat.of().formatHex(token));
+        }
+        return analyse.getShareToken();
+    }
+
+    public Optional<Analyse> findByShareToken(String token) {
+        return em.createQuery(
+                        "SELECT DISTINCT a FROM Analyse a " +
+                        "JOIN FETCH a.projet " +
+                        "LEFT JOIN FETCH a.problemes " +
+                        "LEFT JOIN FETCH a.rapport " +
+                        "WHERE a.shareToken = :token AND a.statut = :statut",
+                        Analyse.class)
+                .setParameter("token", token)
+                .setParameter("statut", StatusAnalyse.TERMINEE)
                 .getResultStream()
                 .findFirst();
     }

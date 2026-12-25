@@ -9,6 +9,7 @@ import com.codeinsight.service.*;
 import com.codeinsight.dao.AnalyseDao;
 import com.codeinsight.dao.ProjetDao;
 import com.codeinsight.model.enums.StatusAnalyse;
+import com.codeinsight.util.MarkdownRenderer;
 import java.io.IOException;
 
 @WebServlet("/analyses")
@@ -31,6 +32,8 @@ public class AnalyseServlet extends HttpServlet {
                     req.setAttribute("erreur", "Analyse introuvable.");
                 } else if (analyse.get().getProjet().getUtilisateur().getId().equals(u.getId())) {
                     req.setAttribute("analyse", analyse.get());
+                    req.setAttribute("syntheseIAHtml",
+                            MarkdownRenderer.rendre(analyse.get().getSyntheseIA()));
                 } else {
                     req.setAttribute("erreur", "Analyse inaccessible.");
                 }

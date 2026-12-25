@@ -732,6 +732,7 @@ The following settings must be configured:
 | Database URL | PostgreSQL database connection URL. |
 | Database username | PostgreSQL application username. |
 | Database password | PostgreSQL application password. |
+| `GITHUB_*` | Optional GitHub import settings; see the [Backend Guide](docs/BACKEND_GUIDE.md#github-repository-import). |
 
 ### Frontend Configuration
 
@@ -742,6 +743,21 @@ BACKEND_URL=http://localhost:8080/codeinsight-ai
 ```
 
 The backend URL is used by the Next.js proxy to forward API requests to WildFly.
+
+### Deployment Environment Files
+
+Keep each project's `.env` file out of version control and enter real secrets only
+in the deployment environment. The frontend `.env` configures `BACKEND_URL` and
+`PUBLIC_APP_URL`; set `PUBLIC_APP_URL` to the externally reachable frontend
+origin before generating QR codes intended for other users.
+
+The backend reads `.env` through `AppConfig` only when it is in the JVM working
+directory, or when WildFly is started with
+`-Dcodeinsight.env.file=/absolute/path/to/codeinsight-backend-main/.env`.
+Environment variables and Java system properties take precedence. PostgreSQL
+connectivity for the application itself is configured separately in WildFly as
+the `java:/jdbc/GestionEtudiantsDS` datasource; `POSTGRESQL_*` in `.env` is for
+optional integration tests and does not configure that datasource.
 
 ---
 
@@ -792,6 +808,7 @@ accounts receive the `DEVELOPPEUR` role.
 |---|---|---|
 | GET | `/api/projets` | Retrieve accessible projects. |
 | POST | `/api/projets` | Import a project. |
+| POST | `/api/projets/github` | Import a GitHub repository and queue its analysis; returns `202 Accepted`. |
 | GET | `/api/projets/{id}` | Retrieve project details. |
 | GET | `/api/projets/{id}/analyses` | Retrieve project analysis history. |
 | POST | `/api/projets/{id}/analyses` | Queue an analysis; returns `202 Accepted` and a `Location` URL to poll. |
@@ -1086,7 +1103,6 @@ Potential improvements beyond the first version include:
 - Advanced project quality metrics.
 - Customizable analysis rules.
 - Automatic code correction suggestions.
-- GitHub repository integration.
 - CI/CD pipeline integration.
 - Team-based project management.
 - More detailed security analysis.

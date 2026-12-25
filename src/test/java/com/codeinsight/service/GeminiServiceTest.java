@@ -18,6 +18,21 @@ class GeminiServiceTest {
     }
 
     @Test
+    void keepsStaticAnalysisResultsAvailableWhenGeminiIsNotConfigured() throws Exception {
+        ProblemeDetecte problem = new ProblemeDetecte();
+        problem.setGravite(Gravite.HAUTE);
+        problem.setFichier("Example.java");
+        problem.setLigne(12);
+        problem.setMessage("Test finding");
+
+        String synthesis = new GeminiService(null).expliquer(List.of(problem));
+
+        assertTrue(synthesis.contains("GEMINI_API_KEY"));
+        assertTrue(synthesis.contains("constats statiques"));
+        assertTrue(synthesis.contains("score restent disponibles"));
+    }
+
+    @Test
     void promptRequiresEvidenceBasedExplanationsWithoutGenericOpenings() {
         ProblemeDetecte problem = new ProblemeDetecte();
         problem.setCategorie("SpotBugs/DMI_RANDOM_USED_ONLY_ONCE");

@@ -21,7 +21,17 @@ public class GeminiService {
     private static final String API_BASE =
             "https://generativelanguage.googleapis.com/v1beta/models/";
 
-    private final HttpClient client = HttpClient.newHttpClient();
+    private final HttpClient client;
+    private final String apiKey;
+
+    public GeminiService() {
+        this(AppConfig.geminiApiKey());
+    }
+
+    GeminiService(String apiKey) {
+        this.client = HttpClient.newHttpClient();
+        this.apiKey = apiKey;
+    }
 
     public String expliquer(List<ProblemeDetecte> problemes) throws Exception {
         if (problemes.isEmpty()) {
@@ -29,9 +39,9 @@ public class GeminiService {
                     + "Le score de 100/100 signifie qu'aucune penalite n'a ete appliquee aux problemes detectes; "
                     + "cela ne garantit pas l'absence de tous les defauts.";
         }
-        String apiKey = AppConfig.geminiApiKey();
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("GEMINI_API_KEY n'est pas configure.");
+            return "La synthèse IA est indisponible car GEMINI_API_KEY n'est pas configurée. "
+                    + "Les constats statiques et le score restent disponibles.";
         }
         String prompt = construirePrompt(problemes);
         String corps = "{\"contents\":[{\"parts\":[{\"text\":" + jsonString(prompt) + "}]}]}";

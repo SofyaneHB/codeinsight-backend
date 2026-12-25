@@ -42,6 +42,22 @@ public class AdminResource {
         return Response.ok(utilisateurs).build();
     }
 
+    @POST
+    @Path("/utilisateurs/{id}/promouvoir")
+    public Response promouvoir(@PathParam("id") Long id, @Context HttpServletRequest request) {
+        Utilisateur administrator = ProjetResource.utilisateur(request);
+        if (administrator == null) return ProjetResource.unauthorized();
+        if (administrator.getRole() != Role.ADMINISTRATEUR) return Response.status(Response.Status.FORBIDDEN).build();
+
+        return utilisateurDao.findById(id)
+                .map(utilisateur -> {
+                    utilisateur.setRole(Role.ADMINISTRATEUR);
+                    return Response.ok(AuthResource.utilisateurJson(utilisateurDao.save(utilisateur))).build();
+                })
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND)
+                        .entity(Map.of("error", "Utilisateur introuvable")).build());
+    }
+
     @DELETE
     @Path("/utilisateurs/{id}")
     public Response supprimer(@PathParam("id") Long id, @Context HttpServletRequest request) {

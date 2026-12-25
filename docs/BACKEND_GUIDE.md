@@ -221,6 +221,7 @@ uses the servlet session cookie.
 | `GET` | `/api/auth/me` | Get the signed-in user |
 | `GET` | `/api/projets` | List the signed-in user's projects |
 | `POST` | `/api/projets` | Upload a project as multipart form data |
+| `POST` | `/api/projets/github` | Import a GitHub repository and queue its analysis; returns `202 Accepted` and a `Location` URL to poll |
 | `GET` | `/api/projets/{id}` | Get project details |
 | `GET` | `/api/projets/{id}/analyses` | List a project's analyses |
 | `POST` | `/api/projets/{id}/analyses` | Queue an analysis; returns `202 Accepted` and a `Location` URL to poll |
@@ -263,6 +264,52 @@ The upload response contains the project ID. Start an analysis with
 `/codeinsight-ai/api/analyses/42`. Poll that URL until the status is `TERMINEE`
 or `ECHEC`, then use the analysis endpoints above to view findings or retrieve
 reports.
+
+### GitHub repository import
+
+`git` 2.31 or later must be on the `PATH` of the WildFly process.
+The JSP project import page at `/projets/import` now offers both ZIP upload and
+GitHub cloning. Submitting a GitHub repository validates it, queues its first
+analysis, and redirects to the analysis status page.
+
+```bash
+curl -i -b cookies.txt -H 'Content-Type: application/json' \
+  -d '{"url":"https://github.com/owner/repo","branche":"main"}' \
+  "$BASE_URL/api/projets/github"
+```
+
+Only `url` is required. `branche` accepts a branch or tag, and `nom` defaults
+to `owner/repo`. The request checks access and lists the repository files
+without downloading their contents, then returns the same `202` response as
+`POST /api/projets/{id}/analyses`. The analysis job makes a shallow clone in a
+temporary directory and always deletes it when the scanners finish. Starting
+another analysis of the project clones the repository again.
+
+Errors contain `error` (message) and `code`:
+
+| HTTP | `code` |
+|---|---|
+| `400` | `URL_INVALIDE`, `REFERENCE_INVALIDE`, `PROJET_INVALIDE` (not a Java project) |
+| `404` | `DEPOT_INACCESSIBLE` (missing or private), `REFERENCE_INTROUVABLE` |
+| `413` | `DEPOT_TROP_VOLUMINEUX` |
+| `500` | `GIT_INDISPONIBLE` |
+| `502` | `AUTHENTIFICATION_REFUSEE` (server token rejected), `CLONAGE_ECHOUE` |
+| `504` | `DELAI_DEPASSE` |
+
+A failure after the `202` response is reported as an `ECHEC` analysis.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GITHUB_CLONE_TOKEN` | none | Read-only token for private repositories |
+| `GITHUB_TEMP_DIR` | `codeinsight-github` in the JVM temporary directory | Parent of the temporary clones |
+| `GITHUB_CLONE_TIMEOUT_SECONDS` | `60` | Time limit for each git command |
+| `GITHUB_MAX_SIZE_MB` | `200` | Disk limit while cloning, including `.git` |
+| `GITHUB_MAX_FILES` | `20000` | File count limit |
+
+Every signed-in user can analyze any repository that `GITHUB_CLONE_TOKEN` can
+read. Use a fine-grained token limited to the intended repositories. Analysis
+runs the project's Maven build on the server, so allow only trusted users or
+isolate the server.
 
 ## Frontend connection contract
 

@@ -47,6 +47,22 @@ class StaticAnalysisServiceTest {
     }
 
     @Test
+    void prefersRootPomOverModulePoms() throws Exception {
+        Files.writeString(tempDir.resolve("pom.xml"), "<project/>");
+        Files.createDirectories(tempDir.resolve("module"));
+        Files.writeString(tempDir.resolve("module/pom.xml"), "<project/>");
+        AtomicReference<Path> executedRoot = new AtomicReference<>();
+        StaticAnalysisService service = new StaticAnalysisService((root, command) -> {
+            executedRoot.set(root);
+            throw new IllegalStateException("stop after root selection");
+        });
+
+        assertThrows(IllegalStateException.class, () -> service.analyser(tempDir));
+
+        assertEquals(tempDir, executedRoot.get());
+    }
+
+    @Test
     void reportsPmdExecutionFailureInsteadOfReturningNoFindings() throws Exception {
         Files.writeString(tempDir.resolve("pom.xml"), "<project/>");
         StaticAnalysisService service = new StaticAnalysisService((root, command) -> 1);

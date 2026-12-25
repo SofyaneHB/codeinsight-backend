@@ -19,6 +19,7 @@ public class AnalyseService {
     @Inject private StaticAnalysisService staticAnalysis;
     @Inject private GeminiService gemini;
     @Inject private ScoreService scoreService;
+    @Inject private GitHubRepositoryService gitHubRepository;
 
     public Analyse creer(Projet projet) {
         Analyse a = new Analyse();
@@ -33,7 +34,7 @@ public class AnalyseService {
         a.setStatut(StatusAnalyse.EN_COURS);
         a = analyseDao.save(a);
         try {
-            List<ProblemeDetecte> problemes = staticAnalysis.analyser(Path.of(a.getProjet().getCheminStockage()));
+            List<ProblemeDetecte> problemes = analyserSources(a.getProjet().getCheminStockage());
             for (ProblemeDetecte p : problemes) p.setAnalyse(a);
             a.getProblemes().addAll(problemes);
             a.setSyntheseIA(gemini.expliquer(problemes));
@@ -44,5 +45,12 @@ public class AnalyseService {
             a.setSyntheseIA("L'analyse a echoue : " + e.getMessage());
         }
         analyseDao.save(a);
+    }
+
+    private List<ProblemeDetecte> analyserSources(String source) throws Exception {
+        if (!GitHubRepositoryService.estSourceGitHub(source)) return staticAnalysis.analyser(Path.of(source));
+        try (var clone = gitHubRepository.cloner(source)) {
+            return staticAnalysis.analyser(clone.racine());
+        }
     }
 }

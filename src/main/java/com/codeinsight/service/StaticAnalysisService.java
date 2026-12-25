@@ -58,16 +58,16 @@ public class StaticAnalysisService {
                     .filter(path -> path.getFileName().toString().equals("pom.xml"))
                     .filter(path -> !contientRepertoireIgnore(racineProjet.relativize(path)))
                     .sorted(Comparator.comparingInt(path ->
-                            racineProjet.relativize(path.getParent()).getNameCount()))
+                            racineProjet.relativize(path).getNameCount()))
                     .toList();
         }
         if (poms.isEmpty()) {
             throw new IllegalArgumentException(
                     "Aucun pom.xml Maven trouve dans le projet importe; l'analyse Gradle n'est pas prise en charge.");
         }
-        int profondeurMinimale = racineProjet.relativize(poms.get(0).getParent()).getNameCount();
+        int profondeurMinimale = racineProjet.relativize(poms.get(0)).getNameCount();
         long racinesAuMemeNiveau = poms.stream()
-                .filter(path -> racineProjet.relativize(path.getParent()).getNameCount() == profondeurMinimale)
+                .filter(path -> racineProjet.relativize(path).getNameCount() == profondeurMinimale)
                 .count();
         if (racinesAuMemeNiveau > 1) {
             throw new IllegalArgumentException(
@@ -165,7 +165,7 @@ public class StaticAnalysisService {
         int compileExit = commandRunner.executer(racine, "mvn", "-q", "-DskipTests", "test-compile");
         verifierSucces(compileExit, "La compilation requise par SpotBugs");
         int exit = commandRunner.executer(racine, "mvn", "-q",
-                "com.github.spotbugs:spotbugs-maven-plugin:4.8.6.6:spotbugs",
+            "com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs",
                 "-Dspotbugs.outputFormat=xml",
                 "-Dspotbugs.xmlOutput=true");
         verifierSucces(exit, "SpotBugs");
